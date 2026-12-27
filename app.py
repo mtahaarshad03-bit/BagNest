@@ -18,7 +18,7 @@ import sheet
 
 app = Flask(__name__, static_folder=None)
 WEB = settings.BASE / "web"
-ADDRESS = None
+ADDRESS = "https://bag-nest.vercel.app"
 
 
 class BadRequest(Exception):
