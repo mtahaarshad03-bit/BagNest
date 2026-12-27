@@ -149,9 +149,16 @@ def order():
         "payment": "Cash on delivery", "status": "New",
     }
     token = secrets.token_urlsafe(16)
-    sheet.add("Orders", {**new, "token": token})
+    try:
+        sheet.add("Orders", {**new, "token": token})
+    except Exception:
+        app.logger.exception("ORDER SAVE FAILED")
+        return jsonify(error="Order save nahi hua"), 500
     new["lines"] = lines
-    emails.order_emails(new, f"{ADDRESS}/confirm?order_no={new['order_no']}&token={token}")
+    try:
+        emails.order_emails(new, f"{ADDRESS}/confirm?order_no={new['order_no']}&token={token}")
+    except Exception:
+        app.logger.exception("ORDER EMAIL FAILED")
     return jsonify(new)
 
 
