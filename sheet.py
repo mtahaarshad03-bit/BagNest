@@ -1,4 +1,6 @@
 """Google Sheet = database (Products aur Orders tabs)."""
+import json
+import os
 import threading
 
 import settings
@@ -8,15 +10,25 @@ _client = None
 _books = {}
 
 
-def tab(name):
+def client():
     global _client
-    # Orders alag file mein ho to ORDERS_SHEET_ID, warna SHEET_ID
-    key = (name == "Orders" and settings.CFG.get("ORDERS_SHEET_ID")) or settings.get("SHEET_ID")
     if _client is None:
         import gspread
-        _client = gspread.service_account(filename=str(settings.BASE / "service_account.json"))
+        # Vercel par key Environment Variable se, computer par service_account.json se
+        secret = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
+        if secret:
+            _client = gspread.service_account_from_dict(json.loads(secret))
+        else:
+            _client = gspread.service_account(filename=str(settings.BASE / "service_account.json"))
+    return _client
+
+
+def tab(name):
+    # Orders alag file mein ho to ORDERS_SHEET_ID, warna SHEET_ID
+    orders_id = os.environ.get("ORDERS_SHEET_ID") or settings.CFG.get("ORDERS_SHEET_ID")
+    key = (name == "Orders" and orders_id) or settings.get("SHEET_ID")
     if key not in _books:
-        _books[key] = _client.open_by_key(key)
+        _books[key] = client().open_by_key(key)
     return _books[key].worksheet(name)
 
 
