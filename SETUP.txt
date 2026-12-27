@@ -1,0 +1,46 @@
+BagNest Python backend: setup
+
+1. Python install karein (python.org). Install karte waqt "Add Python to PATH" tick karein.
+
+2. Is folder mein CMD kholein (folder ke address bar mein cmd likh kar Enter) aur chalayein:
+      pip install -r requirements.txt
+
+3. Google Sheet ka access (service account)
+   a. console.cloud.google.com par sheet wale account se login, naya project "BagNest"
+   b. Upar search mein "Google Sheets API" kholein aur Enable karein
+   c. Search "Service Accounts" > Create service account (naam bagnest) > Done
+   d. Us account par click > Keys > Add key > Create new key > JSON (file download hogi)
+   e. File ka naam service_account.json rakhein aur isi folder mein daalein
+   f. File kholein, "client_email" wali email copy karein
+   g. Apni Google Sheet > Share > woh email paste > Editor > Share
+
+4. Gmail App Password (order emails ke liye)
+   myaccount.google.com/security par 2-Step Verification on karein, phir
+   myaccount.google.com/apppasswords par naya password banayein (16 harf).
+
+5. config.txt Notepad mein kholein aur bharein:
+   GEMINI_API_KEY      aistudio.google.com se
+   SHEET_ID            sheet ke link mein /d/ aur /edit ke beech wala hissa
+   SELLER_CODE         apna code
+   GMAIL_ADDRESS       jis Gmail se email jani hai
+   GMAIL_APP_PASSWORD  step 4 wala
+   OWNER_EMAIL         naye order ki khabar kis ko mile
+
+6. Sheet tabs
+   Products: id, product_name, category, material, size, color, features, audience, price,
+             status, title, description, bullets, keywords, caption, flags, image
+   Orders:   order_no, date, name, phone, email, address, items, total, payment, status, token
+
+7. Apne purane "images" folder ki photos (hero.jpg waghera) web\images mein copy karein.
+
+8. Check:      python app.py check
+   Chalayein:  python app.py
+   Browser:    http://127.0.0.1:5000
+   CMD window band na karein, warna website backend se cut jayegi.
+
+9. Sheet mein status New wale products ki listing:  python app.py new
+
+Zaroori
+- config.txt aur service_account.json kisi ko na bhejein, GitHub par upload na karein.
+- Owner email ka Confirm button sirf usi laptop par chalta hai jis par app.py chal raha ho.
+- Dispatched / Delivered / Cancelled ki emails pehle ki tarah Sheet ki Apps Script bhejti hai.
