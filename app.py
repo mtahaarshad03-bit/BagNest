@@ -18,7 +18,7 @@ import sheet
 
 app = Flask(__name__, static_folder=None)
 WEB = settings.BASE / "web"
-ADDRESS = "http://127.0.0.1:5000"
+ADDRESS = None
 
 
 class BadRequest(Exception):
