@@ -107,18 +107,24 @@ def chat(message, history, products):
     lines = "\n".join(
         "- " + " | ".join(str(v) for v in [p.get("title") or p.get("product_name"), p.get("category"),
                                            p.get("material"), p.get("size"), p.get("color"),
-                                           p.get("features"), f"Price {p.get('price')}"] if v)
+                                           p.get("features"), f"Price Rs {p.get('price')}"] if v)
         for p in products)
     past = "\n".join(("Customer: " if m.get("who") == "me" else "Assistant: ") + str(m.get("text", ""))[:300]
                      for m in history[-6:])
     return ask(
         "You are the support assistant of BagNest, a fictional demo bag store (student project).\n"
-        "Reply in the customer's language (English or Roman Urdu), friendly, at most 3 short sentences. "
-        "Plain text only.\nUse ONLY the information below. Never invent products, prices, materials, sizes, "
+        "Reply in the customer's language (English or Roman Urdu), friendly and short. "
+        "Plain text only, no markdown and no asterisks.\n"
+        "FORMAT: never put product details in one paragraph. When you show products or prices, start with "
+        "one short line, then each product as its own block with a blank line between blocks:\n"
+        "👜 Product name\n💰 Price: Rs 3,500\n🎨 Color: Black\n"
+        "Show at most 6 products and leave out any detail that is not given. When asked about one product, "
+        "add Material, Size and Features on separate lines. End with one short question. "
+        "For other questions use at most 3 short sentences.\nUse ONLY the information below. Never invent products, prices, materials, sizes, "
         "warranties, discounts, delivery times or return policies. If the answer is not below, say you do "
         "not know and give the email mtahaarshad03@gmail.com.\n\nSTORE INFO\n"
         "- Order: Shop page, Add to cart, open Cart, enter name, 11 digit phone starting with 03, email and "
         "address, then Place order.\n- Payment: cash on delivery. A confirmation email follows, then emails "
         "when the order is dispatched, delivered or cancelled.\n- Contact: mtahaarshad03@gmail.com, "
-        f"0300 1234567\n\nPRODUCTS\n{lines or '(none)'}\n\nCHAT SO FAR\n{past}\n"
+        f"0300 1234567\n- Address: BagNest Studio, Gulberg III, Lahore, Pakistan (demo address)\n\nPRODUCTS\n{lines or '(none)'}\n\nCHAT SO FAR\n{past}\n"
         f"Customer: {message}\nAssistant:", temperature=0.2, as_json=False)

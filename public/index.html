@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BagNest | Bags & Accessories (Demo Store)</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#171412;--muted:#6f6760;--bg:#faf7f2;--card:#fff;--line:#eae3d9;--accent:#b4532a;--dark:#1d1a17}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+h1,h2,h3,.logo{font-family:'Playfair Display',Georgia,serif;line-height:1.2}
+.wrap{max-width:1140px;margin:auto;padding:0 22px}
+.strip{background:var(--dark);color:#e9dfd2;text-align:center;font-size:12.5px;padding:7px;letter-spacing:.4px}
+header{position:sticky;top:0;z-index:5;background:rgba(250,247,242,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{font-size:26px;font-weight:700}.logo span{color:var(--accent)}
+nav button{background:none;border:0;font:600 14px Inter,sans-serif;color:var(--muted);padding:8px 14px;border-radius:30px;cursor:pointer}
+nav button.on{background:var(--dark);color:#fff}
+.hero{background:linear-gradient(120deg,#2a211c,#6b3a24 60%,#b4532a);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:30px;padding-top:56px;padding-bottom:56px}
+.hero h1{font-size:clamp(34px,5vw,56px);margin:10px 0 16px}
+.hero p{max-width:440px;color:#f1e3d6}
+.eyebrow{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#f3c9a8}
+.hero svg{width:100%;max-width:330px;justify-self:center;filter:drop-shadow(0 25px 30px #0006)}
+.btn{display:inline-block;border:0;background:var(--dark);color:#fff;font:600 14px Inter,sans-serif;padding:12px 22px;border-radius:40px;cursor:pointer;text-decoration:none;transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #0002}
+.btn:disabled{opacity:.55;transform:none}
+.btn.light{background:#fff;color:var(--ink);margin-top:24px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:44px 0 22px}
+.bar h2{font-size:30px}
+input,textarea{width:100%;font:14px Inter,sans-serif;padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:0}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #b4532a22}
+#search{max-width:280px;border-radius:40px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:40px;padding:8px 17px;font:500 13px Inter,sans-serif;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px;padding-bottom:60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer;transition:.25s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-6px);box-shadow:0 18px 40px #3d281420}
+.art{height:230px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#fff,#efe6da)}
+.art svg{width:165px;transition:.3s;filter:drop-shadow(0 14px 12px #0003)}
+.card:hover .art svg{transform:scale(1.07)}
+.info{padding:18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cat{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--accent);font-weight:600}
+.info h3{font-size:18px}
+.meta{font-size:13px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px}
+.price{font-weight:700;font-size:18px}
+.view{font-size:13px;font-weight:600;color:var(--accent)}
+dialog{border:0;border-radius:22px;max-width:760px;width:92%;margin:auto;padding:0;max-height:90vh}
+dialog::backdrop{background:#0009}
+.modal{display:grid;grid-template-columns:1fr 1.2fr}
+.modal .art{height:100%;min-height:280px}
+.modal .body{padding:30px}
+.modal ul,.output ul{list-style:none;margin:14px 0}
+.modal li,.output li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.close{position:absolute;right:14px;top:12px;border:0;background:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:18px}
+.studio{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:40px 0 60px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px}
+.panel h2{margin-bottom:6px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+label{font-size:12px;font-weight:600;color:var(--muted);display:grid;gap:5px}
+.full{grid-column:1/-1}
+.tag{display:inline-block;background:#f3ece2;border-radius:30px;padding:4px 11px;font-size:12px;margin:3px}
+.caption{background:#f7f2ea;border-left:3px solid var(--accent);padding:12px;margin:14px 0;font-size:14px}
+.flags{background:#fdecec;color:#98231f;border-radius:12px;padding:12px;margin:14px 0;font-size:13px;white-space:pre-line}
+.ok{background:#e7f5ec;color:#17603a;border-radius:12px;padding:12px;margin:14px 0;font-size:13px}
+footer{background:var(--dark);color:#bdb2a6;text-align:center;padding:30px;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:760px){.hero .wrap,.modal,.studio{grid-template-columns:1fr}.hero svg{display:none}form{grid-template-columns:1fr}}
+
+/* Dark luxury theme */
+:root{--ink:#f3ede2;--muted:#a79f92;--bg:#0d0c0b;--card:#171513;--line:#2e2922;--accent:#d4a857;--dark:#070706}
+body{background:radial-gradient(circle at 80% 0,#2a2114 0,transparent 35%),var(--bg)}
+header{background:rgba(13,12,11,.85)}
+nav button.on,.btn,.chip.on{background:linear-gradient(135deg,#f0d189,#b88a3a);border-color:transparent;color:#14100a}
+.hero{background:radial-gradient(circle at 75% 50%,#4a3819,#15120d 45%,#0b0a09);border-bottom:1px solid var(--line)}
+.hero p{color:#cfc5b4}.eyebrow{color:var(--accent)}
+.btn.light{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+input,.chip,.panel,dialog,.close{background:var(--card);color:var(--ink);border-color:var(--line)}
+.art{background:radial-gradient(circle at 50% 40%,#f1e6d0,#8d7a57 55%,#2a241a)}
+.card:hover{border-color:var(--accent);box-shadow:0 20px 45px #d4a85725}
+.price{color:var(--accent)}
+.tag,.caption{background:#242019}
+.flags{background:#3a1715;color:#ffb4ab}.ok{background:#13301f;color:#9be0b5}
+footer{border-top:1px solid var(--line)}
+
+/* Animations and extras */
+.ticker{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);color:var(--accent);font-size:12px;letter-spacing:3px;text-transform:uppercase;padding:11px 0}
+.ticker div{display:inline-block;animation:slide 22s linear infinite}
+@keyframes slide{to{transform:translateX(-50%)}}
+#heroArt svg{animation:float 4.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-18px) rotate(3deg)}}
+.hero h1{background:linear-gradient(100deg,#fff 30%,#f0d189 50%,#fff 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{from{background-position:100% 0}to{background-position:-150% 0}}
+.reveal{opacity:0;transform:translateY(35px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+.art{position:relative;overflow:hidden}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .art img{transform:scale(1.08)}
+.card .art::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(90deg,transparent,#ffffff66,transparent);transform:skewX(-20deg);transition:left .7s}
+.card:hover .art::after{left:140%}
+.heart{position:absolute;right:12px;top:12px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;cursor:pointer}
+.heart.on{color:#ff5d73;animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.4)}}
+.badge{position:absolute;left:12px;top:14px;z-index:2;background:var(--accent);color:#14100a;font-size:11px;font-weight:700;border-radius:20px;padding:3px 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:44px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center;cursor:pointer;color:var(--ink);font:600 14px Inter,sans-serif;transition:.25s}
+.tile:hover{border-color:var(--accent);transform:translateY(-5px)}
+.tile svg{width:80px;display:block;margin:auto}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:14px 0 60px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.steps b{display:block;font:700 34px 'Playfair Display',serif;color:var(--accent)}
+.wa{background:#1faa53!important;color:#fff!important;margin-top:8px}
+textarea{background:var(--card);color:var(--ink);border-color:var(--line);min-height:90px;margin:5px 0 12px}
+.loader{width:52px;height:52px;margin:30px auto;border:4px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--accent);color:#14100a;font-weight:600;border-radius:40px;padding:12px 24px;z-index:20}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:20;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+nav a{text-decoration:none;font-weight:600;font-size:14px;color:var(--muted);padding:8px 14px;border-radius:30px;transition:.2s}
+nav a:hover{color:var(--ink)}
+nav a.on{background:linear-gradient(135deg,#f0d189,#b88a3a);color:#14100a}
+main{min-height:70vh}
+main>section:not([hidden]){animation:enter .5s}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}}
+@media(max-width:600px){header .wrap{flex-direction:column;height:auto;padding-top:10px;padding-bottom:10px}nav a{padding:6px 9px;font-size:13px}}
+.hero.photo{background:linear-gradient(90deg,#0b0a09 30%,transparent 75%),url('images/hero.jpg') center right/cover}
+.hero.photo #heroArt{visibility:hidden}
+@media(max-width:760px){.hero.photo{background:linear-gradient(#0b0a09cc,#0b0a09cc),url('images/hero.jpg') center/cover}}
+#notice{max-width:380px;padding:32px;text-align:center;border:1px solid var(--accent);box-shadow:0 30px 80px #000a}
+#notice[open]{animation:enter .3s}
+#notice .icon{width:54px;height:54px;line-height:54px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(135deg,#f0d189,#b88a3a);color:#14100a;font-weight:700;font-size:26px}
+#notice p{color:var(--muted);margin:10px 0 20px;font-size:14px}
+#notice form{display:block;margin:0}
+/* Poori photo dikhane ke liye */
+.art img{object-fit:contain;background:#fff;padding:8px}
+.card:hover .art img{transform:scale(1.03)}
+.card .art,#result .art{height:300px}
+.manage{margin-bottom:60px}
+#delCode{max-width:260px;margin:14px 0}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.btn.danger{background:#a8332b;color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+#confirm{max-width:380px;padding:32px;text-align:center;border:1px solid var(--accent)}
+#confirm .icon{font:700 32px 'Playfair Display',serif;color:var(--accent)}
+#confirm p{color:var(--muted);margin:10px 0 20px}
+#confirm form{display:block;margin:0}
+.add{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:30px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer}
+.add:hover{background:var(--accent);color:#14100a}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.bill{background:#fff;color:#171412;max-width:720px;margin:40px auto 16px;border-radius:14px;padding:34px}
+.billTop{display:flex;justify-content:space-between;text-align:right;border-bottom:3px solid #b88a3a;padding-bottom:16px;margin-bottom:16px}
+.billTop>div:first-child{text-align:left}
+.bill table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+.bill th,.bill td{text-align:left;padding:9px 6px;border-bottom:1px solid #ddd}
+.billBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:50px}
+.billBtns .wa{margin:0}
+@media print{header,footer,.billBtns,.toast,.confetti,dialog{display:none!important}body{background:#fff}.bill{margin:0;max-width:none}main>section{animation:none!important}}
+/* Extra animations */
+#loader{position:fixed;inset:0;z-index:50;background:#0d0c0b;display:grid;place-items:center;font:700 44px 'Playfair Display',serif;color:#f0d189;animation:hide .5s 1.3s forwards}
+#loader span{display:inline-block;animation:letter .5s both}
+@keyframes letter{from{opacity:0;transform:translateY(30px) rotate(20deg)}}
+@keyframes hide{to{opacity:0;visibility:hidden}}
+#progress{position:fixed;top:0;left:0;height:3px;z-index:40;background:linear-gradient(90deg,#b88a3a,#f0d189);width:0}
+#glow{position:fixed;width:380px;height:380px;margin:-190px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#d4a85722,transparent 65%);z-index:1;left:-500px}
+.hero{position:relative}
+.spark{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:#f0d189;box-shadow:0 0 10px #f0d189;animation:rise linear infinite;pointer-events:none}
+@keyframes rise{to{transform:translateY(-520px);opacity:0}}
+.btn{position:relative;overflow:hidden}
+.ripple{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff8;animation:ripple .6s forwards;pointer-events:none}
+@keyframes ripple{to{transform:scale(14);opacity:0}}
+.fly{position:fixed;z-index:30;font-size:34px;pointer-events:none;transition:transform .8s cubic-bezier(.5,-.4,.7,1),opacity .8s}
+#count{display:inline-block}
+#count.bump{animation:bump .5s}
+@keyframes bump{50%{transform:scale(2)}}
+.bill{position:relative;animation:unroll .8s ease both}
+@keyframes unroll{from{opacity:0;transform:translateY(-60px) scaleY(.6)}}
+.stamp{position:absolute;right:40px;bottom:40px;border:4px double #17803a;color:#17803a;font-weight:800;letter-spacing:3px;padding:8px 16px;border-radius:8px;transform:rotate(-14deg);animation:stamp .4s .9s both}
+@keyframes stamp{from{opacity:0;transform:rotate(-14deg) scale(3)}}
+@media print{#loader,#glow,#progress{display:none!important}.stamp{animation:none}}
+/* Professional invoice */
+.bill{padding:0;overflow:hidden;box-shadow:0 30px 70px #000a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.billHead{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#17130f;color:#fff;padding:28px 34px;border-bottom:5px solid #d4a857}
+.brand{font:700 34px 'Playfair Display',Georgia,serif}.brand span{color:#e3b85c}
+.billHead small{color:#bdb2a6}
+.billNo{text-align:right;font-size:13px}.billNo h2{color:#e3b85c;letter-spacing:6px;font-size:24px}
+.billBody{padding:28px 34px}
+.billInfo{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;font-size:14px}
+.billInfo>div{background:#faf6ee;border-radius:12px;padding:16px;overflow-wrap:anywhere}
+.billInfo h4{font-size:11px;letter-spacing:2px;color:#a37a2c;margin-bottom:8px}
+.bill thead th{background:#17130f;color:#e3b85c;padding:11px 8px}
+.bill tbody tr:nth-child(even){background:#faf6ee}
+.bill th:nth-child(n+3),.bill td:nth-child(n+3){text-align:right;white-space:nowrap}
+.billTotal{display:flex;justify-content:space-between;align-items:center;margin-left:auto;max-width:320px;background:linear-gradient(135deg,#f0d189,#b88a3a);border-radius:12px;padding:14px 18px}
+.billTotal b{font-size:22px}
+.billThanks{text-align:center;margin-top:28px;padding-top:18px;border-top:1px dashed #cdbf9f;font-size:13px}
+.bill .stamp{position:static;display:inline-block;margin-top:10px;font-size:13px;padding:4px 12px}
+@page{margin:10mm}
+@media print{.bill{box-shadow:none;border:1px solid #ddd;animation:none!important}#invoice,main,.wrap{padding:0!important;min-height:0}}
+/* Footer */
+footer{padding:0;text-align:left;border-top:3px solid transparent;border-image:linear-gradient(90deg,#5b2a86,#c2416b,#e8913a,#d4a857) 1;background:linear-gradient(180deg,#14110e,#070706)}
+.foot{display:grid;grid-template-columns:1.3fr .7fr 1.4fr 1.1fr;gap:32px;padding-top:50px;padding-bottom:36px}
+.foot h4{color:#e3b85c;font-size:12px;letter-spacing:3px;text-transform:uppercase;margin-bottom:14px}
+.foot p{margin:8px 0;line-height:1.7}
+.foot>div>a{display:block;color:#bdb2a6;text-decoration:none;padding:5px 0;transition:.2s;overflow-wrap:anywhere}
+.foot>div>a:hover{color:#f0d189;transform:translateX(5px)}
+.foot .logo{font-size:30px;color:#f3ede2}
+.socials{display:grid;gap:9px}
+.soc{display:block;text-decoration:none;color:#fff;font-weight:600;padding:10px 16px;border-radius:30px;border:1px solid #ffffff22;transition:.25s}
+.soc:hover{transform:translateY(-3px) scale(1.03);border-color:transparent}
+.ig:hover{background:linear-gradient(90deg,#7b2ff7,#f107a3,#ff9a3c)}
+.tt:hover{background:linear-gradient(90deg,#00b8b0,#111,#e0245e)}
+.gh:hover{background:#4b5563}
+.li:hover{background:#0a66c2}
+.footEnd{text-align:center;border-top:1px solid #ffffff14;padding:18px;font-size:12px}
+@media(max-width:860px){.foot{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.foot{grid-template-columns:1fr}}
+#gate{max-width:420px;margin:70px auto;text-align:center;border-color:var(--accent)}
+#gate form{grid-template-columns:1fr}
+.lockIcon{font-size:54px;margin-bottom:8px}
+.lockBar{text-align:right;padding-top:24px}
+#photoBox img{max-width:100%;max-height:200px;border-radius:12px;background:#fff;display:block;margin-bottom:10px}
+input[type=file]{padding:9px;cursor:pointer}
+/* Chatbot */
+#chatFab{position:fixed;right:22px;bottom:22px;z-index:45;width:62px;height:62px;border:0;border-radius:50%;font-size:28px;cursor:pointer;background:linear-gradient(135deg,#f0d189,#e8913a,#c2416b);box-shadow:0 10px 30px #0008;animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #d4a857aa}70%{box-shadow:0 0 0 18px #d4a85700}100%{box-shadow:0 0 0 0 #d4a85700}}
+#chat{position:fixed;right:22px;bottom:96px;z-index:45;width:min(360px,calc(100vw - 30px));height:min(520px,calc(100vh - 120px));display:flex;flex-direction:column;background:#171513;border:1px solid var(--accent);border-radius:20px;overflow:hidden;box-shadow:0 25px 60px #000c;animation:enter .3s}
+.chatHead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;color:#fff;font-weight:600;background:linear-gradient(120deg,#5b2a86,#c2416b,#e8913a)}
+.chatHead small{display:block;font-weight:400;opacity:.85;font-size:12px}
+#chatClose{background:none;border:0;color:#fff;font-size:24px;cursor:pointer}
+#chatLog{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:10px 14px;border-radius:16px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot{align-self:flex-start;background:#262119;color:#f3ede2;border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,#f0d189,#b88a3a);color:#14100a;border-bottom-right-radius:4px}
+#chatChips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px}
+#chatChips button{background:transparent;border:1px solid var(--line);color:var(--accent);border-radius:30px;padding:6px 11px;font-size:12px;cursor:pointer}
+#chatForm{display:flex;gap:8px;margin:0;padding:12px;border-top:1px solid var(--line)}
+#chatText{flex:1;border-radius:30px}
+#chatForm button{width:44px;border:0;border-radius:50%;background:var(--accent);cursor:pointer}
+@media print{#chat,#chatFab{display:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo">Bag<span>Nest</span></div>
+  <nav><a href="#home">Home</a><a href="#shop">Shop</a><a href="#about">About</a><a href="#cart">🛒 Cart <b id="count">0</b></a><a href="#seller">Seller Studio</a></nav>
+</div></header>
+
+<main>
+<section id="home">
+  <div class="hero"><div class="wrap">
+    <div>
+      <div class="eyebrow">Bags & accessories</div>
+      <h1>Carry your day,<br>your way.</h1>
+      <p>Backpacks, totes, wallets and travel bags with clear details on every product.</p>
+      <a class="btn light" href="#shop">Shop the collection</a>
+    </div>
+    <div id="heroArt"></div>
+  </div></div>
+  <div class="ticker"><div>Backpacks ✦ Totes ✦ Wallets ✦ Duffels ✦ Crossbody ✦ Backpacks ✦ Totes ✦ Wallets ✦ Duffels ✦ Crossbody ✦ Backpacks ✦ Totes ✦ Wallets ✦ Duffels ✦ Crossbody ✦ Backpacks ✦ Totes ✦ Wallets ✦ Duffels ✦ Crossbody ✦ Backpacks ✦ Totes ✦ Wallets ✦ Duffels ✦ Crossbody ✦ Backpacks ✦ Totes ✦ Wallets ✦ Duffels ✦ Crossbody ✦ </div></div>
+  <div class="wrap"><div class="tiles" id="tiles"></div><div class="bar"><h2>New Arrivals</h2></div><div class="grid" id="arrivals" style="padding-bottom:0"></div></div>
+  </section>
+
+<section id="shopPage" hidden>
+  <div class="wrap">
+    <div class="bar"><h2>Our Collection</h2><input id="search" placeholder="Search bags..."></div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="products"></div>
+    </div>
+</section>
+
+<section id="about" hidden>
+  <style>
+    .abHero{text-align:center;padding:56px 26px;border:1px solid var(--line);border-radius:26px;margin:30px 0;
+      background:radial-gradient(circle at 50% 0,#4a3819,#171513 70%)}
+    .abHero h2{font-size:38px;margin:10px 0}.abHero p{max-width:640px;margin:auto;line-height:1.8;color:var(--muted)}
+    .abTag{color:var(--accent);font-size:12px;letter-spacing:4px;text-transform:uppercase}
+    .abGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin-bottom:36px}
+    .abCard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;line-height:1.7;font-size:14px;transition:.25s}
+    .abCard:hover{transform:translateY(-4px);border-color:var(--accent)}
+    .abCard i{display:block;font-style:normal;font-size:34px;margin-bottom:8px}.abCard b{display:block;font-size:16px;color:var(--accent)}
+    .abCard a{color:inherit;text-decoration:none;overflow-wrap:anywhere}
+    .abFaq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:12px;line-height:1.7;font-size:14px}
+    .abFaq summary{cursor:pointer;font-weight:600}
+  </style>
+  <div class="wrap">
+    <div class="abHero"><span class="abTag">Our story</span><h2>Bags for your everyday journey</h2>
+      <p>BagNest is an online bag store where every listing is built from real product facts. AI helps us write clear descriptions, checks the claims, and the seller approves each one before you see it. BagNest is a fictional demo store made as a university project.</p></div>
+
+    <div class="bar"><h2>What you will find</h2></div>
+    <div class="abGrid">
+      <div class="abCard"><i>🎒</i><b>Backpacks</b>For study, work and daily travel.</div>
+      <div class="abCard"><i>👜</i><b>Totes</b>Room for your daily essentials.</div>
+      <div class="abCard"><i>👛</i><b>Wallets</b>A neat home for cards and cash.</div>
+      <div class="abCard"><i>🧳</i><b>Duffels</b>For the gym and short trips.</div>
+      <div class="abCard"><i>👝</i><b>Crossbody</b>Small, hands-free and easy to carry.</div>
+    </div>
+
+    <div class="bar"><h2>Why shop with BagNest</h2></div>
+    <div class="abGrid">
+      <div class="abCard"><i>✅</i><b>Honest details</b>Listings are checked against the product facts.</div>
+      <div class="abCard"><i>💵</i><b>Cash on delivery</b>Pay when your order reaches you.</div>
+      <div class="abCard"><i>📧</i><b>Order updates</b>Emails when your order is received, dispatched and delivered.</div>
+      <div class="abCard"><i>💬</i><b>Quick help</b>Ask our chat assistant on the website or WhatsApp.</div>
+    </div>
+
+    <div class="bar"><h2>How our listings are made</h2></div>
+    <div class="steps"><div class="reveal"><b>01</b>The seller provides real product facts.</div><div class="reveal"><b>02</b>AI writes the listing and a second agent checks the claims.</div><div class="reveal"><b>03</b>The seller reviews and approves, then the product is published.</div></div>
+
+    <div class="bar"><h2>Questions</h2></div>
+    <details class="abFaq"><summary>How do I place an order?</summary>Add a bag to your cart, open the cart, enter your details and press Place order. You can also order by chatting with us on WhatsApp.</details>
+    <details class="abFaq"><summary>How can I pay?</summary>Payment is cash on delivery.</details>
+    <details class="abFaq"><summary>How will I know about my order?</summary>We send updates to the email address you give with your order.</details>
+
+    <div class="bar"><h2>Contact us</h2></div>
+    <div class="abGrid">
+      <div class="abCard"><i>📞</i><b>Phone</b><a href="tel:03001234567">0300 1234567</a></div>
+      <div class="abCard"><i>✉️</i><b>Email</b><a href="mailto:mtahaarshad03@gmail.com">mtahaarshad03@gmail.com</a></div>
+      <div class="abCard"><i>📍</i><b>Address</b>BagNest Studio, Gulberg III, Lahore, Pakistan (demo address)</div>
+    </div>
+  </div>
+</section>
+
+<section id="cart" class="wrap" hidden>
+  <div class="studio" id="checkout">
+    <div class="panel"><h2>Your cart</h2><div id="cartList"></div></div>
+    <div class="panel">
+      <h2>Checkout</h2><p class="meta">Payment: cash on delivery</p>
+      <form id="orderForm" novalidate>
+        <label class="full">Full name<input name="name" required maxlength="80"></label>
+        <label class="full">Phone<input name="phone" type="tel" inputmode="numeric" maxlength="11" required placeholder="03001234567"></label>
+        <label class="full">Email<input name="email" type="email" required maxlength="100" placeholder="you@example.com"></label>
+        <label class="full">Delivery address<input name="address" required maxlength="250"></label>
+        <button class="btn full" id="place">Place order</button>
+      </form>
+    </div>
+  </div>
+  <div id="invoice"></div>
+</section>
+
+<section id="seller" class="wrap" hidden>
+  <div id="gate" class="panel">
+    <div class="lockIcon">🔒</div>
+    <h2>Seller Studio</h2>
+    <p class="meta">Only the shop owner can open this page.</p>
+    <form id="gateForm"><input class="full" id="gateCode" type="password" placeholder="Enter seller code" autocomplete="off" required><button class="btn full" id="unlock">Unlock</button></form>
+  </div>
+  <div id="studioArea" hidden>
+  <div class="lockBar"><button class="btn" id="lock" type="button">🔒 Lock Studio</button></div>
+  <div class="studio">
+    <div class="panel">
+      <h2>Create a listing</h2>
+      <p class="meta">Enter product facts. AI will write the listing and check the claims.</p>
+      <form id="form">
+        <label class="full">Product name<input name="product_name" required placeholder="City Backpack"></label>
+        <label>Category<input name="category" required placeholder="Backpack"></label>
+        <label>Material<input name="material" placeholder="Polyester"></label>
+        <label>Size<input name="size" placeholder="45 x 30 x 15 cm"></label>
+        <label>Color<input name="color" placeholder="Black"></label>
+        <label class="full">Features<input name="features" placeholder="Laptop sleeve, 2 zip pockets"></label>
+        <label>Audience<input name="audience" placeholder="University students"></label>
+        <label>Price (PKR)<input name="price" type="number" min="0" placeholder="3500"></label>
+        <label class="full">Upload product photo (optional)<input id="photo" type="file" accept="image/*"></label>
+        <div class="full" id="photoBox" hidden><img id="photoView" alt="Selected photo"><button type="button" class="btn" id="photoClear">Remove photo</button></div>
+        <label class="full">Or photo link (optional)<input name="image" type="url" placeholder="https://..."></label>
+        <label class="full">Seller code<input name="code" type="password" required></label>
+        <button class="btn full" id="go">✨ Generate listing</button>
+      </form>
+    </div>
+    <div class="panel output" id="result"><h2>Preview</h2><p class="meta">Your generated listing will appear here.</p></div>
+  </div>
+  <div class="panel manage">
+    <h2>Manage products</h2>
+    <p class="meta">Published products. Deleting removes the product from the website and the sheet.</p>
+    <input id="delCode" type="password" placeholder="Seller code" autocomplete="off">
+    <div id="manageList"></div>
+  </div>
+  </div>
+</section>
+</main>
+
+<dialog id="modal"></dialog>
+<dialog id="confirm"><div class="icon">?</div><h3>Delete this product?</h3><p></p><form method="dialog"><button class="btn ghost" value="no">Cancel</button> <button class="btn danger" value="yes">Delete</button></form></dialog>
+<dialog id="notice"><div class="icon">!</div><h3></h3><p></p><form method="dialog"><button class="btn">OK</button></form></dialog>
+<footer>
+  <div class="wrap foot">
+    <div><div class="logo">Bag<span>Nest</span></div><p>Bags &amp; accessories with clear, honest product details.</p></div>
+    <div><h4>Explore</h4><a href="#home">Home</a><a href="#shop">Shop</a><a href="#about">About</a><a href="#cart">Cart</a></div>
+    <div><h4>Contact</h4><a href="mailto:mtahaarshad03@gmail.com">✉️ mtahaarshad03@gmail.com</a><a href="tel:03001234567">📞 0300 1234567</a><p>📍 BagNest Studio, Gulberg III, Lahore, Pakistan (demo address)</p></div>
+    <div><h4>Follow us</h4><div class="socials"><a class="soc ig" href="https://www.instagram.com/taha_designer/?hl=en" target="_blank" rel="noopener">📸 Instagram</a><a class="soc tt" href="https://www.tiktok.com/@taha_architect" target="_blank" rel="noopener">🎵 TikTok</a><a class="soc gh" href="https://github.com/mtahaarshad03-bit" target="_blank" rel="noopener">💻 GitHub</a><a class="soc li" href="https://www.linkedin.com/in/muhammad-taha-807a39404" target="_blank" rel="noopener">💼 LinkedIn</a></div></div>
+  </div>
+  <div class="footEnd">© 2026 BagNest · AI E-Commerce Listing Agent · Project 09 · Designed by Muhammad Taha</div>
+</footer>
+
+<script>
+// Yahan apna n8n address likhein (aakhir mein slash nahi)
+const API = location.protocol === 'file:' ? 'http://127.0.0.1:5000' : '';
+
+// Order wala WhatsApp number, maslan '923001234567'
+const WHATSAPP = '923088369321';
+
+// API set na ho to yeh sample products dikhte hain
+const SAMPLES = [
+ ['City Backpack','Backpack','Polyester','45 x 30 x 15 cm','Black',3500,'Laptop sleeve, 2 zip pockets, padded straps'],
+ ['Daily Tote','Tote Bag','Cotton canvas','38 x 40 cm','Beige',1800,'Inner pocket, long handles'],
+ ['Slim Wallet','Wallet','PU leather','11 x 9 cm','Brown',1200,'6 card slots, 1 cash compartment'],
+ ['Travel Duffel','Duffel Bag','Nylon','50 x 25 x 25 cm','Navy Blue',4200,'Shoe compartment, detachable shoulder strap'],
+ ['Mini Crossbody','Crossbody Bag','PU leather','20 x 14 x 6 cm','Maroon',2200,'Adjustable strap, magnetic closure']
+].map(([title,category,material,size,color,price,features], i) => ({id:'P00' + (i + 1),title,category,material,size,color,price,
+  description:`${title} in ${color.toLowerCase()} ${material}, size ${size}.`,
+  bullets:`• Material: ${material}\n• Size: ${size}\n• ${features}`}));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = {black:'#2b2b2e',beige:'#d8c3a0',brown:'#7a4a2b',navy:'#243a5e',maroon:'#7d2435',red:'#b3362d',blue:'#2f5f9e',green:'#3f6b4f',white:'#e9e6e0',grey:'#85858a',gray:'#85858a',pink:'#d9879b'};
+
+// Illustration (category aur color ke mutabiq)
+function art(p) {
+  const name = String(p.color || '').toLowerCase();
+  const f = COLORS[Object.keys(COLORS).find(k => name.includes(k))] || '#a0785a';
+  const k = String(p.category || '').toLowerCase();
+  const line = 'fill="none" stroke-linecap="round" stroke="' + f + '" stroke-width="9"';
+  const stitch = 'fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="5 5"';
+  let s;
+  if (k.includes('backpack')) s = `<path ${line} d="M75 50q0-32 25-32t25 32"/><rect x="45" y="42" width="110" height="140" rx="42" fill="${f}"/><rect x="62" y="112" width="76" height="52" rx="16" fill="#000" opacity=".18"/><path ${stitch} d="M62 92q38-18 76 0M70 124h60"/>`;
+  else if (k.includes('wallet')) s = `<rect x="35" y="55" width="130" height="100" rx="14" fill="${f}"/><rect x="112" y="87" width="60" height="36" rx="10" fill="${f}" stroke="#fff" stroke-opacity=".4"/><circle cx="128" cy="105" r="6" fill="#d9b36c"/><rect x="44" y="64" width="112" height="82" rx="8" ${stitch}/>`;
+  else if (k.includes('duffel')) s = `<path ${line} d="M65 85q0-42 35-42t35 42"/><rect x="18" y="78" width="164" height="90" rx="45" fill="${f}"/><path d="M62 80v86M138 80v86" stroke="#000" stroke-opacity=".22" stroke-width="10"/><path ${stitch} d="M40 100h120"/>`;
+  else if (k.includes('cross')) s = `<path ${line} stroke-width="6" d="M45 100Q100-35 155 100"/><rect x="40" y="90" width="120" height="85" rx="20" fill="${f}"/><path d="M40 108q0-18 20-18h80q20 0 20 18l-4 14q-56 30-112 0z" fill="#000" opacity=".18"/><circle cx="100" cy="132" r="8" fill="#d9b36c"/>`;
+  else s = `<path ${line} d="M70 75q0-55 30-55t30 55"/><path d="M45 68h110l14 114H31z" fill="${f}"/><path ${stitch} d="M50 82h100M45 168h110"/>`;
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(p.category)} illustration">${s}</svg>`;
+}
+
+// Real photo: sheet ka 'image' link, warna images/<id>.jpg. Na mile to drawing.
+const media = p => art(p) + `<img src="${esc(p.image || 'images/' + p.id + '.jpg')}" alt="${esc(p.title)}" onerror="this.remove()">`;
+const liked = new Set();
+const watcher = new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); watcher.unobserve(x.target); } }));
+const animate = () => document.querySelectorAll('.reveal:not(.in)').forEach(e => watcher.observe(e));
+function toast(text) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; document.body.append(t); setTimeout(() => t.remove(), 2200); }
+function confetti() {
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement('i'); c.className = 'confetti';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:hsl(${Math.random() * 360},80%,60%);animation-delay:${Math.random() * .6}s`;
+    document.body.append(c); setTimeout(() => c.remove(), 3500);
+  }
+}
+const cardHTML = (p, isNew) => `<article class="card reveal" data-id="${esc(p.id)}" tabindex="0">
+  <div class="art">${media(p)}${isNew ? '<span class="badge">NEW</span>' : ''}<button class="heart ${liked.has(String(p.id)) ? 'on' : ''}" aria-label="Favourite">♥</button></div>
+  <div class="info"><span class="cat">${esc(p.category)}</span><h3>${esc(p.title)}</h3>
+  <span class="meta">${esc([p.material, p.color].filter(Boolean).join(' · '))}</span>
+  <div class="row"><span class="price">Rs ${Number(p.price || 0).toLocaleString()}</span><button class="add">Add to cart</button></div></div></article>`;
+function wire(box) {
+  box.querySelectorAll('.card').forEach(c => {
+    const p = products.find(x => String(x.id) === c.dataset.id);
+    c.onclick = () => open_(p);
+    c.onkeydown = e => e.key === 'Enter' && e.target === c && open_(p);
+    c.querySelector('.add').onclick = e => { e.stopPropagation(); addToCart(p); };
+    c.querySelector('.heart').onclick = e => {
+      e.stopPropagation();
+      const id = c.dataset.id, on = !liked.has(id);
+      on ? liked.add(id) : liked.delete(id);
+      e.target.classList.toggle('on', on);
+      toast(on ? 'Added to favourites ♥' : 'Removed from favourites');
+    };
+  });
+  animate();
+}
+function goCategory(c) { category = c; render(); location.hash = 'shop'; }
+function renderExtras() {
+  $('arrivals').innerHTML = products.slice(-4).reverse().map(p => cardHTML(p, true)).join('');
+  wire($('arrivals'));
+  $('tiles').innerHTML = [...new Set(products.map(p => p.category))].map(c => `<button class="tile reveal">${art(products.find(p => p.category === c))}<span>${esc(c)}</span></button>`).join('');
+  [...$('tiles').children].forEach(b => b.onclick = () => goCategory(b.querySelector('span').textContent));
+  animate();
+}
+
+const bulletList = b => '<ul>' + String(b || '').split('\n').filter(Boolean).map(x => '<li>✓ ' + esc(x.replace(/^•\s*/, '')) + '</li>').join('') + '</ul>';
+let products = [], category = 'All';
+
+function render() {
+  const q = $('search').value.toLowerCase();
+  const list = products.filter(p => (category === 'All' || p.category === category) &&
+    [p.title, p.category, p.color, p.material].join(' ').toLowerCase().includes(q));
+  $('products').innerHTML = list.map(p => cardHTML(p)).join('') || '<p class="meta">No products found.</p>';
+  wire($('products'));
+  $('chips').innerHTML = ['All', ...new Set(products.map(p => p.category))].map(c => `<button class="chip ${c === category ? 'on' : ''}">${esc(c)}</button>`).join('');
+  [...$('chips').children].forEach(b => b.onclick = () => { category = b.textContent; render(); });
+}
+
+function open_(p) {
+  $('modal').innerHTML = `<button class="close" aria-label="Close">×</button><div class="modal"><div class="art">${media(p)}</div>
+    <div class="body"><span class="cat">${esc(p.category)}</span><h2>${esc(p.title)}</h2><p class="price">Rs ${Number(p.price || 0).toLocaleString()}</p>
+    <p class="meta">${esc(p.description)}</p>${bulletList(p.bullets)}<button class="btn" id="modalAdd">Add to cart</button></div></div>`;
+  $('modalAdd').onclick = () => { addToCart(p); $('modal').close(); };
+  $('modal').querySelector('.close').onclick = () => $('modal').close();
+  $('modal').showModal();
+}
+
+async function call(path, body) {
+  const res = await fetch(API + path, body && {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  if (!res.ok) throw new Error('The server returned error ' + res.status + '.');
+  const text = await res.text();
+  if (!text) throw new Error('The server could not finish this request. Check your seller code and try again.');
+  return JSON.parse(text);
+}
+// Sundar message box
+function notice(title, message) {
+  const d = $('notice');
+  d.querySelector('h3').textContent = title;
+  d.querySelector('p').textContent = message;
+  d.showModal();
+}
+async function loadStore() {
+  let offline = false;
+  try {
+    products = API.includes('YOUR-NAME') ? SAMPLES : await call('/products');
+    if (!Array.isArray(products)) throw new Error('Unexpected reply');
+  } catch (e) { products = SAMPLES; offline = true; console.warn(e); }
+  render(); renderExtras();
+  if (offline) toast('Could not connect. Showing sample products.');
+}
+// Seller ke liye product delete
+async function loadManage() {
+  const box = $('manageList');
+  if (API.includes('YOUR-NAME')) { box.innerHTML = '<p class="meta">Connect the backend to manage products.</p>'; return; }
+  box.innerHTML = '<p class="meta">Loading...</p>';
+  try {
+    const list = await call('/products');
+    box.innerHTML = list.map(p => `<div class="item"><span>${esc(p.title || p.product_name)} <span class="meta">${esc(p.id)}</span></span><button class="btn danger">Delete</button></div>`).join('') || '<p class="meta">No published products.</p>';
+    box.querySelectorAll('button').forEach((b, i) => b.onclick = () => askDelete(list[i]));
+  } catch (e) { box.innerHTML = '<p class="meta">Could not load products.</p>'; }
+}
+function askDelete(p) {
+  const code = $('delCode').value;
+  if (!code) return notice('Seller code needed', 'Enter your seller code first.');
+  const d = $('confirm');
+  d.querySelector('p').textContent = p.title || p.product_name;
+  d.returnValue = '';
+  d.onclose = async () => {
+    if (d.returnValue !== 'yes') return;
+    try { await call('/delete', {id:p.id, code}); toast('Product deleted'); loadManage(); }
+    catch (e) { notice('Could not delete', e.message); }
+  };
+  d.showModal();
+}
+// ---------- Cart ----------
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem('cart')) || []; } catch (e) {}
+const rs = n => 'Rs ' + Number(n || 0).toLocaleString();
+const num = v => Number(String(v ?? '').replace(/[^0-9.]/g, ''));
+function saveCart() {
+  try { localStorage.setItem('cart', JSON.stringify(cart)); } catch (e) {}
+  $('count').textContent = cart.reduce((n, i) => n + i.qty, 0);
+}
+function addToCart(p) {
+  const item = cart.find(i => i.id === String(p.id));
+  if (item) item.qty = Math.min(20, item.qty + 1);
+  else cart.push({ id: String(p.id), title: p.title || p.product_name, price: num(p.price), qty: 1 });
+  saveCart(); toast('Added to cart 🛒');
+}
+function renderCart() {
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  $('cartList').innerHTML = cart.map((i, n) => `<div class="item"><span>${esc(i.title)}<br><span class="meta">${rs(i.price)} each</span></span>
+    <span class="qty"><button data-n="${n}" data-d="-1">−</button> ${i.qty} <button data-n="${n}" data-d="1">+</button></span></div>`).join('')
+    + (cart.length ? `<div class="item"><b>Total</b><b class="price">${rs(total)}</b></div>` : '<p class="meta">Your cart is empty. <a href="#shop">Go to shop</a></p>');
+  $('cartList').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const i = cart[b.dataset.n];
+    i.qty = Math.min(20, i.qty + Number(b.dataset.d));
+    if (i.qty < 1) cart.splice(b.dataset.n, 1);
+    saveCart(); renderCart();
+  });
+  $('place').disabled = !cart.length;
+}
+function showInvoice(o) {
+  $('checkout').hidden = true;
+  $('invoice').innerHTML = `<div class="bill">
+    <div class="billHead"><div><div class="brand">Bag<span>Nest</span></div><small>Bags & Accessories · Demo store</small></div>
+      <div class="billNo"><h2>INVOICE</h2><b>${esc(o.order_no)}</b><br>${esc(o.date)}</div></div>
+    <div class="billBody">
+      <div class="billInfo">
+        <div><h4>BILLED TO</h4><b>${esc(o.name)}</b><br>${esc(o.phone)}<br>${esc(o.email)}<br>${esc(o.address)}</div>
+        <div><h4>ORDER DETAILS</h4>Payment: <b>${esc(o.payment)}</b><br>Items: <b>${o.lines.reduce((n, l) => n + l.qty, 0)}</b><br><span class="stamp">CONFIRMED</span></div>
+      </div>
+      <table><thead><tr><th>#</th><th>Product</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead>
+      <tbody>${o.lines.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.title)}</td><td>${l.qty}</td><td>${rs(l.price)}</td><td>${rs(l.amount)}</td></tr>`).join('')}</tbody></table>
+      <div class="billTotal"><span>Grand total</span><b>${rs(o.total)}</b></div>
+      <div class="billThanks"><h3>Thank you for your order!</h3>Questions? WhatsApp ${esc(WHATSAPP)}<br><small>Demo invoice for a student project.</small></div>
+    </div></div>
+    <div class="billBtns"><button class="btn" id="print">Download / Print PDF</button>
+    <button class="btn" id="again">Continue shopping</button></div>`;
+  $('print').onclick = () => {
+    const title = document.title;
+    document.title = 'Invoice-' + o.order_no; // PDF ka file name
+    window.print();
+    document.title = title;
+  };
+  $('again').onclick = () => { $('invoice').innerHTML = ''; $('checkout').hidden = false; location.hash = 'shop'; };
+}
+$('orderForm').elements.phone.oninput = e => { e.target.value = e.target.value.replace(/\D/g, ''); };
+$('orderForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!cart.length) return;
+  const data = Object.fromEntries(new FormData(e.target));
+  for (const k in data) data[k] = data[k].trim();
+  if (!data.name) return notice('Name missing', 'Please enter your full name.');
+  if (!/^03[0-9]{9}$/.test(data.phone)) return notice('Invalid phone number', 'Enter 11 digits starting with 03, for example 03001234567.');
+  if (!/^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/.test(data.email) || /\.con$|@gmial\.|@gamil\./i.test(data.email)) return notice('Invalid email', 'Enter a correct email address, for example name@gmail.com.');
+  if (!data.address) return notice('Address missing', 'Please enter your delivery address.');
+  data.items = cart.map(i => ({ id: i.id, qty: i.qty }));
+  $('place').disabled = true; $('place').textContent = 'Placing order...';
+  try {
+    const o = await call('/order', data);
+    showInvoice(o); cart = []; saveCart(); e.target.reset(); confetti();
+  } catch (err) { notice('Order not placed', 'Please check your details and try again.'); }
+  $('place').disabled = false; $('place').textContent = 'Place order';
+};
+saveCart();
+
+const PAGES = {cart:'cart', home:'home', shop:'shopPage', about:'about', seller:'seller'};
+function route() {
+  const page = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
+  for (const [name, id] of Object.entries(PAGES)) $(id).hidden = name !== page;
+  document.querySelectorAll('nav a').forEach(x => x.classList.toggle('on', x.hash === '#' + page));
+  if ($('modal').open) $('modal').close();
+  window.scrollTo(0, 0);
+  if (page === 'home' || page === 'shop') loadStore();
+  if (page === 'seller' && sellerCode) loadManage();
+  if (page === 'cart') { $('invoice').innerHTML = ''; $('checkout').hidden = false; renderCart(); }
+}
+window.onhashchange = route;
+$('search').oninput = render;
+$('heroArt').innerHTML = art({category:'Backpack', color:'beige'});
+
+// ---------- Photo upload ----------
+let uploaded = '';
+// Photo chhoti karte hain taake Google Sheet ke ek khaane mein aa jaye (limit 50,000)
+function shrink(file) {
+  return new Promise((done, fail) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      let size = 700, quality = .8, out;
+      do {
+        const k = Math.min(1, size / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        const x = c.getContext('2d');
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', quality);
+        size *= .85; quality = Math.max(.5, quality - .05);
+      } while (out.length > 45000 && size > 100);
+      URL.revokeObjectURL(url); done(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); fail(new Error('This file is not a supported image. Use JPG or PNG.')); };
+    img.src = url;
+  });
+}
+function clearPhoto() { uploaded = ''; $('photo').value = ''; $('photoBox').hidden = true; }
+$('photo').onchange = async () => {
+  const file = $('photo').files[0];
+  if (!file) return clearPhoto();
+  $('go').disabled = true;
+  try { uploaded = await shrink(file); $('photoView').src = uploaded; $('photoBox').hidden = false; }
+  catch (e) { clearPhoto(); notice('Photo not added', e.message); }
+  $('go').disabled = false;
+};
+$('photoClear').onclick = clearPhoto;
+
+// ---------- Seller lock: code sirf memory mein, refresh par dobara poochta hai ----------
+let sellerCode = '';
+function setLock(code) {
+  sellerCode = code;
+  $('gate').hidden = !!code; $('studioArea').hidden = !code;
+  $('form').elements.code.value = code; $('delCode').value = code;
+  $('form').elements.code.closest('label').hidden = true; $('delCode').hidden = true;
+  if (code) loadManage();
+}
+$('gateForm').onsubmit = async e => {
+  e.preventDefault();
+  const code = $('gateCode').value;
+  $('unlock').disabled = true; $('unlock').textContent = 'Checking...';
+  try {
+    const r = await call('/login', {code});
+    if (r.ok !== true) throw new Error('Wrong seller code.');
+    setLock(code); toast('Studio unlocked 🔓');
+  } catch (err) { notice('Access denied', err.message); }
+  $('gateCode').value = '';
+  $('unlock').disabled = false; $('unlock').textContent = 'Unlock';
+};
+$('lock').onclick = () => { setLock(''); $('form').reset(); clearPhoto(); $('result').innerHTML = '<h2>Preview</h2><p class="meta">Your generated listing will appear here.</p>'; };
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  $('go').disabled = true; $('go').textContent = 'AI is writing...';
+  $('result').innerHTML = '<div class="loader"></div><p class="meta" style="text-align:center" id="step">Reading the facts...</p>';
+  const steps = ['Writing the listing...', 'Checking the claims...', 'Almost done...'];
+  let n = 0;
+  const timer = setInterval(() => { if ($('step') && n < steps.length) $('step').textContent = steps[n++]; }, 5000);
+  try {
+    const p = await call('/generate', data);
+    p.image = uploaded || data.image || p.image; // form wali photo preview mein
+    $('result').innerHTML = `<div class="art">${media(p)}</div><br><span class="cat">${esc(p.category)}</span>
+      <p class="meta">You can edit the text before publishing:</p>
+      <label>Title<textarea id="eTitle" style="min-height:50px">${esc(p.title)}</textarea></label>
+      <label>Description<textarea id="eDesc">${esc(p.description)}</textarea></label>
+      <label>Feature bullets<textarea id="eBul">${esc(p.bullets)}</textarea></label>
+      <label>Social caption<textarea id="eCap">${esc(p.caption)}</textarea></label>
+      <div>${String(p.keywords || '').split(',').map(k => '<span class="tag">' + esc(k.trim()) + '</span>').join('')}</div>
+      ${p.flags ? '<div class="flags">⚠ Please review before publishing:\n' + esc(p.flags) + '</div>' : '<div class="ok">✓ No unsupported claims found.</div>'}
+      <button class="btn" id="copy">Copy caption</button> <button class="btn" id="approve">${p.flags ? 'Approve anyway' : 'Approve and publish'}</button>`;
+    $('copy').onclick = () => navigator.clipboard.writeText($('eCap').value).then(() => toast('Caption copied ✓'), () => toast('Could not copy'));
+    $('approve').onclick = async () => {
+      $('approve').disabled = true;
+      try {
+        await call('/approve', {id:p.id, code:data.code, title:$('eTitle').value, description:$('eDesc').value, bullets:$('eBul').value, caption:$('eCap').value, image:p.image || ''});
+        $('approve').textContent = 'Published ✓'; confetti(); toast('Product published 🎉');
+      } catch (err) { $('approve').disabled = false; notice('Could not publish', err.message); }
+    };
+  } catch (err) {
+    $('result').innerHTML = '<h2>Preview</h2><p class="meta">Your generated listing will appear here.</p>';
+    notice('Could not generate', err.message);
+  }
+  clearInterval(timer);
+  $('go').disabled = false; $('go').textContent = '✨ Generate listing';
+};
+// images/hero.jpg mile to banner lag jata hai
+const banner = new Image();
+banner.onload = () => document.querySelector('.hero').classList.add('photo');
+banner.src = 'images/hero.jpg';
+route();
+animate();
+</script>
+<!-- Botpress chatbot ka embed code yahan paste karein -->
+<div id="loader"><div><span>B</span><span>a</span><span>g</span><span>N</span><span>e</span><span>s</span><span>t</span></div></div>
+<div id="progress"></div><div id="glow"></div>
+<script>
+(() => {
+  document.querySelectorAll('#loader span').forEach((x, i) => x.style.animationDelay = i * .08 + 's');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const hero = document.querySelector('.hero');
+  for (let i = 0; i < 28; i++) {
+    const d = document.createElement('i'); d.className = 'spark';
+    d.style.cssText = `left:${Math.random() * 100}%;animation-duration:${4 + Math.random() * 6}s;animation-delay:${-Math.random() * 8}s`;
+    hero.append(d);
+  }
+  addEventListener('scroll', () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    document.getElementById('progress').style.width = (max > 0 ? scrollY / max * 100 : 0) + '%';
+  });
+  addEventListener('pointermove', e => {
+    const g = document.getElementById('glow'); g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
+    const card = e.target.closest('.card');
+    document.querySelectorAll('.card.tilt').forEach(c => { if (c !== card) { c.classList.remove('tilt'); c.style.transform = ''; } });
+    if (!card || e.pointerType !== 'mouse') return;
+    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    card.classList.add('tilt');
+    card.style.transform = `perspective(800px) rotateY(${x * 12}deg) rotateX(${-y * 12}deg) translateY(-6px)`;
+  });
+  // Ripple aur cart mein urta hua bag (capture, taake card ke click se pehle chale)
+  addEventListener('click', e => {
+    const b = e.target.closest('.btn,.add');
+    if (!b) return;
+    if (b.classList.contains('btn')) {
+      const r = b.getBoundingClientRect(), w = document.createElement('i');
+      w.className = 'ripple'; w.style.left = e.clientX - r.left + 'px'; w.style.top = e.clientY - r.top + 'px';
+      b.append(w); setTimeout(() => w.remove(), 600);
+    }
+    if (b.classList.contains('add') || b.id === 'modalAdd') {
+      const to = document.getElementById('count').getBoundingClientRect(), f = document.createElement('div');
+      f.className = 'fly'; f.textContent = '👜'; f.style.left = e.clientX + 'px'; f.style.top = e.clientY + 'px';
+      document.body.append(f);
+      requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transform = `translate(${to.left - e.clientX}px,${to.top - e.clientY}px) scale(.4)`; f.style.opacity = '.3'; }));
+      setTimeout(() => { f.remove(); const c = document.getElementById('count'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }, 800);
+    }
+  }, true);
+})();
+</script>
+<button id="chatFab" aria-label="Open chat">💬</button>
+<div id="chat" hidden>
+  <div class="chatHead"><span>👜 BagNest Assistant<small>Ask about bags and orders</small></span><button id="chatClose" aria-label="Close chat">×</button></div>
+  <div id="chatLog"></div>
+  <div id="chatChips"><button>What bags do you have?</button><button>How do I order?</button><button>Payment method?</button></div>
+  <form id="chatForm"><input id="chatText" maxlength="300" placeholder="Type a message..." autocomplete="off"><button aria-label="Send">➤</button></form>
+</div>
+<script>
+(() => {
+  const el = id => document.getElementById(id), log = el('chatLog'), history = [];
+  let busy = false;
+  function bubble(text, who) {
+    const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = text;
+    log.append(d); log.scrollTop = log.scrollHeight; return d;
+  }
+  async function ask(text) {
+    text = text.trim();
+    if (!text || busy) return;
+    busy = true; bubble(text, 'me'); el('chatText').value = '';
+    const wait = bubble('Typing...', 'bot');
+    try {
+      const r = await call('/chat', {message: text, history});
+      wait.textContent = r.reply || 'Sorry, please try again.';
+      history.push({who:'me', text}, {who:'bot', text: wait.textContent});
+    } catch (e) { wait.textContent = 'Sorry, I cannot reply right now. Email us: mtahaarshad03@gmail.com'; }
+    busy = false; log.scrollTop = log.scrollHeight;
+  }
+  el('chatFab').onclick = () => {
+    el('chat').hidden = !el('chat').hidden;
+    if (!log.children.length) bubble('Assalam o alaikum! 👋 How can I help you today?', 'bot');
+    if (!el('chat').hidden) el('chatText').focus();
+  };
+  el('chatClose').onclick = () => el('chat').hidden = true;
+  el('chatForm').onsubmit = e => { e.preventDefault(); ask(el('chatText').value); };
+  [...el('chatChips').children].forEach(b => b.onclick = () => ask(b.textContent));
+})();
+</script>
+<script src="extras.js"></script>
+</body>
+</html>

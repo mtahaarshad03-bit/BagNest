@@ -1,7 +1,5 @@
 """Google Sheet = database (Products aur Orders tabs)."""
-import base64
 import json
-import os
 import threading
 
 import settings
@@ -11,46 +9,17 @@ _client = None
 _books = {}
 
 
-def load_key(secret):
-    """Vercel wali value se key nikalta hai. Key kabhi print nahi hoti."""
-    text = secret
-    if "{" not in text:
-        try:
-            text = base64.b64decode(text).decode("utf-8-sig")
-        except Exception:
-            pass
-    start, end = text.find("{"), text.rfind("}")
-    try:
-        info = json.loads(text[start:end + 1]) if 0 <= start < end else None
-    except ValueError:
-        info = None
-    if not isinstance(info, dict) or "private_key" not in info:
-        raise RuntimeError(
-            f"KEY GHALAT HAI: length={len(secret)}, pehla character={secret[:1]!r}, "
-            f"brace {{ mila={start >= 0}, brace }} mila={end >= 0}"
-        )
-    return info
-
-
-def client():
+def tab(name):
     global _client
+    # Orders alag file mein ho to ORDERS_SHEET_ID, warna SHEET_ID
+    key = (name == "Orders" and settings.optional("ORDERS_SHEET_ID")) or settings.get("SHEET_ID")
     if _client is None:
         import gspread
-        # Vercel par key Environment Variable se, computer par service_account.json se
-        secret = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
-        if secret:
-            _client = gspread.service_account_from_dict(load_key(secret))
-        else:
-            _client = gspread.service_account(filename=str(settings.BASE / "service_account.json"))
-    return _client
-
-
-def tab(name):
-    # Orders alag file mein ho to ORDERS_SHEET_ID, warna SHEET_ID
-    orders_id = os.environ.get("ORDERS_SHEET_ID") or settings.CFG.get("ORDERS_SHEET_ID")
-    key = (name == "Orders" and orders_id) or settings.get("SHEET_ID")
+        secret = settings.optional("GOOGLE_SERVICE_ACCOUNT_JSON")  # Vercel par
+        _client = (gspread.service_account_from_dict(json.loads(secret)) if secret else
+                   gspread.service_account(filename=str(settings.BASE / "service_account.json")))
     if key not in _books:
-        _books[key] = client().open_by_key(key)
+        _books[key] = _client.open_by_key(key)
     return _books[key].worksheet(name)
 
 

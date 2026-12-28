@@ -9,7 +9,7 @@ import time
 from datetime import datetime
 from html import escape
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, redirect, request, send_from_directory
 
 import agent
 import emails
@@ -17,8 +17,9 @@ import settings
 import sheet
 
 app = Flask(__name__, static_folder=None)
-WEB = settings.BASE / "web"
-ADDRESS = "https://bag-nest.vercel.app"
+WEB = settings.BASE / "public"
+# Vercel par PUBLIC_URL mein apni website ka address dein (Confirm button ke liye)
+ADDRESS = settings.optional("PUBLIC_URL", "http://127.0.0.1:5000").rstrip("/")
 
 
 class BadRequest(Exception):
@@ -67,6 +68,11 @@ def approved():
 # ---------- Website files ----------
 @app.get("/")
 def home():
+    return redirect("/index.html")
+
+
+@app.get("/index.html")
+def index():
     return send_from_directory(WEB, "index.html")
 
 
@@ -116,9 +122,8 @@ def products():
     return jsonify(approved())
 
 
-@app.post("/order")
-def order():
-    data = body()
+def place_order(data):
+    """Website aur WhatsApp dono isi se order save karte hain."""
     name = str(data.get("name", "")).strip()[:80]
     phone = str(data.get("phone", "")).strip()
     email = str(data.get("email", "")).strip()[:100]
@@ -149,17 +154,15 @@ def order():
         "payment": "Cash on delivery", "status": "New",
     }
     token = secrets.token_urlsafe(16)
-    try:
-        sheet.add("Orders", {**new, "token": token})
-    except Exception:
-        app.logger.exception("ORDER SAVE FAILED")
-        return jsonify(error="Order save nahi hua"), 500
+    sheet.add("Orders", {**new, "token": token})
     new["lines"] = lines
-    try:
-        emails.order_emails(new, f"{ADDRESS}/confirm?order_no={new['order_no']}&token={token}")
-    except Exception:
-        app.logger.exception("ORDER EMAIL FAILED")
-    return jsonify(new)
+    emails.order_emails(new, f"{ADDRESS}/confirm?order_no={new['order_no']}&token={token}")
+    return new
+
+
+@app.post("/order")
+def order():
+    return jsonify(place_order(body()))
 
 
 @app.get("/confirm")
@@ -203,6 +206,15 @@ def check():
     print("Gemini...", agent.ask("Reply with the single word OK", as_json=False))
     emails.send(settings.get("OWNER_EMAIL"), "BagNest test", "<p>Email chal rahi hai.</p>")
     print("Email... bhej di, inbox check karein")
+
+
+# ---------- Extra files: seller code recovery aur WhatsApp ----------
+import passcode
+import whatsapp_bot
+
+code_ok = passcode.code_ok  # ab code sheet se check hota hai
+passcode.register(app)
+whatsapp_bot.register(app, approved, place_order)
 
 
 if __name__ == "__main__":

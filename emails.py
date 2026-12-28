@@ -3,16 +3,19 @@ import smtplib
 from email.message import EmailMessage
 from html import escape
 
+import invoice
 import settings
 
 
-def send(to, subject, html):
+def send(to, subject, html, pdf=None, filename="invoice.pdf"):
     msg = EmailMessage()
     msg["From"] = f"BagNest <{settings.get('GMAIL_ADDRESS')}>"
     msg["To"] = to
     msg["Subject"] = subject
     msg.set_content("Please open this email in an app that shows HTML.")
     msg.add_alternative(html, subtype="html")
+    if pdf:
+        msg.add_attachment(pdf, maintype="application", subtype="pdf", filename=filename)
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
         smtp.login(settings.get("GMAIL_ADDRESS"), settings.get("GMAIL_APP_PASSWORD").replace(" ", ""))
         smtp.send_message(msg)
@@ -24,7 +27,13 @@ def page(title, subtitle, body):
 <div style="background:#17130f;padding:22px;text-align:center;font:30px Georgia,serif;color:#fff">Bag<span style="color:#e3b85c">Nest</span></div>
 <div style="background:#c2416b;background-image:linear-gradient(120deg,#5b2a86,#c2416b,#e8913a);padding:30px;text-align:center;color:#fff">
 <div style="font-size:25px;font-weight:bold">{title}</div><div>{subtitle}</div></div>
-<div style="padding:24px">{body}</div></div></div>"""
+<div style="padding:24px">{body}</div>
+<div style="background:#17130f;color:#bdb2a6;text-align:center;padding:22px;font-size:13px;line-height:2">
+<b style="color:#e3b85c;letter-spacing:2px">CONTACT US</b><br>
+📞 <a href="tel:03001234567" style="color:#fff;text-decoration:none">0300 1234567</a><br>
+✉️ <a href="mailto:mtahaarshad03@gmail.com" style="color:#fff;text-decoration:none">mtahaarshad03@gmail.com</a><br>
+📍 BagNest Studio, Gulberg III, Lahore, Pakistan (demo address)<br>
+<span style="font-size:11px">BagNest · Demo store, student project</span></div></div></div>"""
 
 
 def items_table(order):
@@ -48,6 +57,11 @@ def order_emails(order, confirm_link):
     """Customer aur owner dono ko email. Email fail ho to bhi order save rehta hai."""
     button = (f'<p style="text-align:center"><a href="{escape(confirm_link)}" style="background:#17803a;'
               f'color:#fff;padding:14px 28px;border-radius:30px;text-decoration:none">Confirm order</a></p>')
+    try:
+        pdf = invoice.make(order)
+    except Exception as error:  # PDF na bane to bhi email jaye
+        print("Invoice PDF nahi bani:", error)
+        pdf = None
     jobs = [
         (lambda: order["email"], f"Order received: {order['order_no']}",
          page(f"Thank you, {escape(order['name'])}!", order["order_no"],
@@ -57,6 +71,6 @@ def order_emails(order, confirm_link):
     ]
     for to, subject, html in jobs:
         try:
-            send(to(), subject, html)
+            send(to(), subject, html, pdf, f"BagNest-Invoice-{order['order_no']}.pdf")
         except Exception as error:
             print("Email nahi gayi:", error)
