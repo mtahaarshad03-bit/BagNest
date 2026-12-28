@@ -18,8 +18,8 @@ import sheet
 
 app = Flask(__name__, static_folder=None)
 WEB = settings.BASE / "public"
-# Vercel par PUBLIC_URL mein apni website ka address dein (Confirm button ke liye)
-ADDRESS = settings.optional("PUBLIC_URL", "http://127.0.0.1:5000").rstrip("/")
+# Email ke Confirm button ka address. PUBLIC_URL na ho to online website wala.
+ADDRESS = settings.optional("PUBLIC_URL", "https://bag-nest.vercel.app").rstrip("/")
 
 
 class BadRequest(Exception):
@@ -224,5 +224,5 @@ if __name__ == "__main__":
     elif command == "check":
         check()
     else:
-        print("BagNest chal raha hai:", ADDRESS)
+        print("BagNest chal raha hai: http://127.0.0.1:5000")
         app.run(host="127.0.0.1", port=5000)
