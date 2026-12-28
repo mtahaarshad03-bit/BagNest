@@ -89,3 +89,38 @@ document.getElementById('gateForm').insertAdjacentHTML('beforebegin',
   `<p style="display:inline-block;margin:6px 0 14px;padding:8px 16px;border:1px solid #d4a857;border-radius:30px;
     background:#d4a8571a;color:#e3b85c;font-size:12px;font-weight:600;letter-spacing:1px">
     🔒 AUTHORIZED PERSONNEL ONLY</p>`);
+
+// Seller code dikhane / chhupane wala button (👁)
+(() => {
+  function addEye(input) {
+    if (input.dataset.eye) return;
+    input.dataset.eye = '1';
+    const wrap = document.createElement('div');
+    wrap.className = 'full';
+    wrap.style.cssText = 'position:relative;width:100%;grid-column:1/-1';
+    input.before(wrap);
+    wrap.append(input);
+    input.style.width = '100%';
+    input.style.paddingRight = '76px';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.style.cssText = 'position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;' +
+      'color:#e3b85c;font:600 12px Inter,sans-serif;cursor:pointer;padding:6px';
+    const paint = () => {
+      const hidden = input.type === 'password';
+      b.textContent = hidden ? '👁 Show' : '🙈 Hide';
+      b.setAttribute('aria-label', hidden ? 'Show code' : 'Hide code');
+    };
+    b.onclick = () => { input.type = input.type === 'password' ? 'text' : 'password'; paint(); };
+    paint();
+    wrap.append(b);
+  }
+  const scan = () => document.querySelectorAll('#gateCode, dialog input[type=password]').forEach(addEye);
+  scan();
+  new MutationObserver(scan).observe(document.body, {childList: true, subtree: true});
+  // lock karne par code phir se chhup jaye
+  document.getElementById('lock').addEventListener('click', () => {
+    const input = document.getElementById('gateCode');
+    if (input.type === 'text') input.nextElementSibling.click();
+  });
+})();
